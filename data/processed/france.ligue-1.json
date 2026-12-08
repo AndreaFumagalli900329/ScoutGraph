@@ -11843,7 +11843,7 @@
     "age": null,
     "macro_position": "defender",
     "granular_positions": {
-      "Left Defender": 2
+      "Left-Back": 2
     },
     "absences_count": 1,
     "season_stats": [
@@ -17784,7 +17784,7 @@
     "team": "Lens",
     "team_as_of": "2026-11-04",
     "birth_date": "1986-12-08",
-    "age": 39,
+    "age": 40,
     "macro_position": "goalkeeper",
     "granular_positions": {
       "Goalkeeper": 109
@@ -23314,10 +23314,9 @@
     "age": null,
     "macro_position": "defender",
     "granular_positions": {
-      "Left-Back": 51,
+      "Left-Back": 52,
       "Left Midfielder": 10,
       "Right Midfielder": 2,
-      "Left Defender": 1,
       "Left Attacking Midfielder": 1,
       "Left Forward": 1
     },
@@ -38818,7 +38817,7 @@
     "team": "Stade Rennais",
     "team_as_of": "2026-11-08",
     "birth_date": "1994-12-07",
-    "age": 31,
+    "age": 32,
     "macro_position": "midfielder",
     "granular_positions": {
       "Right Central Midfielder": 78,
@@ -43393,7 +43392,7 @@
       "Right Centre-Forward": 12,
       "Forward": 3,
       "Right Attacking Midfielder": 2,
-      "Central Attacking Midfielder": 1,
+      "Attacking Midfielder": 1,
       "Left Centre-Forward": 1
     },
     "absences_count": 0,

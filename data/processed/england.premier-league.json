@@ -4418,8 +4418,8 @@
     "age": 27,
     "macro_position": "midfielder",
     "granular_positions": {
+      "Defensive Midfielder": 53,
       "Central Midfielder": 52,
-      "Defensive Midfielder": 52,
       "Right Midfielder": 24,
       "Sweeper": 18,
       "Right Central Midfielder": 16,
@@ -4427,8 +4427,7 @@
       "Left Central Midfielder": 3,
       "Attacking Midfielder": 2,
       "Right-Back": 1,
-      "Central Defender": 1,
-      "Central Defensive Midfielder": 1
+      "Central Defender": 1
     },
     "absences_count": 0,
     "season_stats": [
@@ -7611,7 +7610,7 @@
     "team": "Aston Villa",
     "team_as_of": "2026-11-08",
     "birth_date": "1993-12-05",
-    "age": 32,
+    "age": 33,
     "macro_position": "midfielder",
     "granular_positions": {
       "Attacking Midfielder": 96,
@@ -15799,7 +15798,7 @@
     "team": "Chelsea",
     "team_as_of": "2026-09-12",
     "birth_date": "1999-12-08",
-    "age": 26,
+    "age": 27,
     "macro_position": "defender",
     "granular_positions": {
       "Right-Back": 54,
@@ -18804,9 +18803,8 @@
       "Left Centre-Forward": 56,
       "Right Centre-Forward": 9,
       "Left Attacking Midfielder": 5,
-      "Attacking Midfielder": 2,
+      "Attacking Midfielder": 3,
       "Forward": 2,
-      "Central Attacking Midfielder": 1,
       "Right Central Midfielder": 1,
       "Left Forward": 1,
       "Left Midfielder": 1,
@@ -26702,7 +26700,7 @@
     "team": "Fulham",
     "team_as_of": "2026-11-07",
     "birth_date": "1995-12-05",
-    "age": 30,
+    "age": 31,
     "macro_position": "defender",
     "granular_positions": {
       "Right-Back": 114,
@@ -42022,12 +42020,11 @@
     "age": 31,
     "macro_position": "defender",
     "granular_positions": {
-      "Left-Back": 236,
+      "Left-Back": 237,
       "Left Central Defender": 34,
       "Left Midfielder": 6,
       "Right Central Defender": 2,
-      "Midfielder": 2,
-      "Left Defender": 1
+      "Midfielder": 2
     },
     "absences_count": 2,
     "season_stats": [
@@ -46223,7 +46220,7 @@
     "team": "Nottingham Forest",
     "team_as_of": "2026-11-07",
     "birth_date": "1991-12-07",
-    "age": 34,
+    "age": 35,
     "macro_position": "forward",
     "granular_positions": {
       "Forward": 104,

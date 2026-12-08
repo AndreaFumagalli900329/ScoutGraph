@@ -25,49 +25,35 @@ TOOLS_DIR = Path("data/tools")
 ROLES_PATH = TOOLS_DIR / "roles.json"
 
 DEFAULT_ROLE_MAPPING: dict[str, str] = {
-    "AM": "Attacking Midfielder",
-    "AM-L": "Left Attacking Midfielder",
-    "AM-R": "Right Attacking Midfielder",
-    "AMC": "Central Attacking Midfielder",
-    "AML": "Left Attacking Midfielder",
-    "AMR": "Right Attacking Midfielder",
+    # Portieri
+    "GK": "Goalkeeper",
+    # Difensori
+    "D": "Defender",
     "CD": "Central Defender",
     "CD-L": "Left Central Defender",
     "CD-R": "Right Central Defender",
-    "CF-L": "Left Centre-Forward",
-    "CF-R": "Right Centre-Forward",
+    "SW": "Sweeper",
+    "LB": "Left-Back",
+    "RB": "Right-Back",
+    # Centrocampisti
+    "M": "Midfielder",
+    "DM": "Defensive Midfielder",
+    "DML": "Left Defensive Midfielder",
+    "DMR": "Right Defensive Midfielder",
     "CM": "Central Midfielder",
     "CM-L": "Left Central Midfielder",
     "CM-R": "Right Central Midfielder",
-    "D": "Defender",
-    "DC": "Central Defender",
-    "DL": "Left Defender",
-    "DM": "Defensive Midfielder",
-    "DMC": "Central Defensive Midfielder",
-    "DML": "Left Defensive Midfielder",
-    "DMR": "Right Defensive Midfielder",
-    "DR": "Right Defender",
-    "F": "Forward",
-    "FW": "Forward",
-    "FWL": "Left Forward",
-    "FWR": "Right Forward",
-    "G": "Goalkeeper",
-    "GK": "Goalkeeper",
-    "LB": "Left-Back",
-    "LF": "Left Forward",
     "LM": "Left Midfielder",
-    "M": "Midfielder",
-    "MC": "Central Midfielder",
-    "ML": "Left Midfielder",
-    "MR": "Right Midfielder",
-    "RB": "Right-Back",
-    "RCF": "Right Centre-Forward",
-    "RCM": "Right Central Midfielder",
-    "RF": "Right Forward",
     "RM": "Right Midfielder",
-    "SUB": "Substitute",
-    "SW": "Sweeper",
-    "Sub": "Substitute",
+    "AM": "Attacking Midfielder",
+    "AML": "Left Attacking Midfielder",
+    "AMR": "Right Attacking Midfielder",
+    # Attaccanti
+    "FW": "Forward",
+    "LF": "Left Forward",
+    "RF": "Right Forward",
+    "CF-L": "Left Centre-Forward",
+    "CF-R": "Right Centre-Forward",
 }
 IGNORED_ROLES = {"SUB", "Sub", "Substitute"}
 
@@ -88,16 +74,88 @@ def load_role_mapping() -> dict[str, str | None]:
 def collect_roles(role_list: list[str] | dict[str, int]) -> None:
     ROLES_DISCOVERED.update(role_list)
 
+def canonicalize_role_code(code: str) -> str:
+    match code.strip():
+        # Portieri
+        case "G" | "GK":
+            return "GK"
+
+        # Difensori centrali e braccetti
+        case "DC" | "CD":
+            return "CD"
+        case "CD-L":
+            return "CD-L"
+        case "CD-R":
+            return "CD-R"
+        case "SW":
+            return "SW"
+
+        # Terzini (Left / Right Back)
+        case "DL" | "LB":
+            return "LB"
+        case "DR" | "RB":
+            return "RB"
+
+        # Mediani (Defensive Midfielders)
+        case "DM" | "DMC":
+            return "DM"
+        case "DML":
+            return "DML"
+        case "DMR":
+            return "DMR"
+
+        # Centrocampisti centrali / Mezzali
+        case "CM" | "MC":
+            return "CM"
+        case "CM-L":
+            return "CM-L"
+        case "CM-R" | "RCM":
+            return "CM-R"
+
+        # Esterni di centrocampo
+        case "LM" | "ML":
+            return "LM"
+        case "RM" | "MR":
+            return "RM"
+
+        # Trequartisti e ali offensive
+        case "AM" | "AMC":
+            return "AM"
+        case "AM-L" | "AML":
+            return "AML"
+        case "AM-R" | "AMR":
+            return "AMR"
+
+        # Attaccanti e punte
+        case "F" | "FW":
+            return "FW"
+        case "FWL" | "LF":
+            return "LF"
+        case "RF":
+            return "RF"
+        case "CF-L":
+            return "CF-L"
+        case "CF-R" | "RCF":
+            return "CF-R"
+
+        # Subentrati
+        case "SUB" | "Sub" | "sub":
+            return "SUB"
+
+        # Fallback per eventuali nuovi codici futuri
+        case other:
+            return other
+
 
 def write_roles_file() -> dict[str, str | None]:
     """Aggiorna tools/roles.json preservando i mapping esistenti e segnalando eventuali nuovi codici."""
     TOOLS_DIR.mkdir(parents=True, exist_ok=True)
     mapping = load_role_mapping()
 
-    all_codes = sorted(set(mapping.keys()) | ROLES_DISCOVERED)
+    #all_codes = sorted(set(mapping.keys()) | ROLES_DISCOVERED)
     records = [
         {"role": code, "extended_role": mapping.get(code)}
-        for code in all_codes
+        for code in sorted(ROLES_DISCOVERED)
     ]
 
     ROLES_PATH.write_text(
@@ -107,7 +165,7 @@ def write_roles_file() -> dict[str, str | None]:
 
     unmapped = [r["role"] for r in records if r["extended_role"] is None]
     if unmapped:
-        print(f"Attenzione: trovati nuovi codici ruolo non mappati in {ROLES_PATH}: {unmapped}")
+        print(f"Attention: found unmapped role codes in {ROLES_PATH}: {unmapped}")
 
     return mapping
 
@@ -137,7 +195,7 @@ def collect_league_data() -> tuple[dict[int, str], dict[int, list], dict[int, di
     for db_filename in LEAGUE_FILES:
         db_path = DATA_DIR / db_filename
         if not db_path.exists():
-            print(f"Attenzione: {db_path} non trovato, salto.")
+            print(f"Attention: {db_path} not found, skipping.")
             continue
 
         league_stem = db_filename.removesuffix(".db")
@@ -241,7 +299,7 @@ def normalize_player_positions(
 def build_all_leagues():
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
-    print("Lettura statistiche e squadre dai database dei campionati...")
+    print("Lecturing league data from all databases...")
     team_to_league, stats_by_player, positions_by_player, absences_by_player = collect_league_data()
 
     # Legge i giocatori attivi da players.db escludendo gli ID ritirati/uniti
@@ -261,8 +319,16 @@ def build_all_leagues():
     players_by_league: dict[str, list[dict]] = defaultdict(list)
     players_index: dict[str, dict] = {}
 
-    for raw_pos in positions_by_player.values():
-        collect_roles(raw_pos)
+    for pid, raw_pos_dict in list(positions_by_player.items()):
+        merged_positions: dict[str, int] = {}
+        for code, games in raw_pos_dict.items():
+            clean_code = canonicalize_role_code(code)
+            if clean_code == "SUB":
+                continue
+            merged_positions[clean_code] = merged_positions.get(clean_code, 0) + games
+
+        positions_by_player[pid] = merged_positions
+        collect_roles(merged_positions.keys())
 
     role_mapping = write_roles_file()
 
@@ -285,9 +351,7 @@ def build_all_leagues():
 
         # Ordina le posizioni granulari per numero di partite giocate
         raw_pos = positions_by_player.get(pid, {})
-        sorted_positions = dict(
-            sorted(raw_pos.items(), key=lambda item: item[1], reverse=True)
-        )
+        sorted_positions = normalize_player_positions(raw_pos, role_mapping)
 
         raw_pos = positions_by_player.get(pid, {})
         sorted_positions = normalize_player_positions(raw_pos, role_mapping)

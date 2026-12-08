@@ -23399,7 +23399,7 @@
     "team": "Genoa",
     "team_as_of": "2026-11-08",
     "birth_date": "2001-12-08",
-    "age": 24,
+    "age": 25,
     "macro_position": "defender",
     "granular_positions": {
       "Right-Back": 12,
@@ -28816,7 +28816,7 @@
     "team": "Internazionale",
     "team_as_of": "2026-11-08",
     "birth_date": "2006-12-08",
-    "age": 19,
+    "age": 20,
     "macro_position": null,
     "granular_positions": {},
     "absences_count": 0,
@@ -32156,7 +32156,7 @@
     "team": "Juventus",
     "team_as_of": "2026-11-08",
     "birth_date": "1998-12-05",
-    "age": 27,
+    "age": 28,
     "macro_position": "forward",
     "granular_positions": {
       "Forward": 90,
@@ -43913,7 +43913,7 @@
     "team": "Napoli",
     "team_as_of": "2026-11-08",
     "birth_date": "1996-12-08",
-    "age": 29,
+    "age": 30,
     "macro_position": "midfielder",
     "granular_positions": {
       "Right Midfielder": 83,
@@ -54101,7 +54101,7 @@
     "age": 34,
     "macro_position": "defender",
     "granular_positions": {
-      "Left-Back": 138,
+      "Left-Back": 139,
       "Left Central Defender": 137,
       "Left Midfielder": 29,
       "Right Central Defender": 6,
@@ -54109,7 +54109,6 @@
       "Central Defender": 4,
       "Left Attacking Midfielder": 4,
       "Left Central Midfielder": 4,
-      "Left Defender": 1,
       "Right Attacking Midfielder": 1,
       "Right Central Midfielder": 1,
       "Defensive Midfielder": 1,

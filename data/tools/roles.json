@@ -4,18 +4,6 @@
     "extended_role": "Attacking Midfielder"
   },
   {
-    "role": "AM-L",
-    "extended_role": "Left Attacking Midfielder"
-  },
-  {
-    "role": "AM-R",
-    "extended_role": "Right Attacking Midfielder"
-  },
-  {
-    "role": "AMC",
-    "extended_role": "Central Attacking Midfielder"
-  },
-  {
     "role": "AML",
     "extended_role": "Left Attacking Midfielder"
   },
@@ -60,20 +48,8 @@
     "extended_role": "Defender"
   },
   {
-    "role": "DC",
-    "extended_role": "Central Defender"
-  },
-  {
-    "role": "DL",
-    "extended_role": "Left Defender"
-  },
-  {
     "role": "DM",
     "extended_role": "Defensive Midfielder"
-  },
-  {
-    "role": "DMC",
-    "extended_role": "Central Defensive Midfielder"
   },
   {
     "role": "DML",
@@ -84,28 +60,12 @@
     "extended_role": "Right Defensive Midfielder"
   },
   {
-    "role": "DR",
-    "extended_role": "Right Defender"
-  },
-  {
-    "role": "F",
-    "extended_role": "Forward"
-  },
-  {
     "role": "FW",
     "extended_role": "Forward"
   },
   {
-    "role": "FWL",
-    "extended_role": "Left Forward"
-  },
-  {
     "role": "FWR",
-    "extended_role": "Right Forward"
-  },
-  {
-    "role": "G",
-    "extended_role": "Goalkeeper"
+    "extended_role": null
   },
   {
     "role": "GK",
@@ -128,28 +88,8 @@
     "extended_role": "Midfielder"
   },
   {
-    "role": "MC",
-    "extended_role": "Central Midfielder"
-  },
-  {
-    "role": "ML",
-    "extended_role": "Left Midfielder"
-  },
-  {
-    "role": "MR",
-    "extended_role": "Right Midfielder"
-  },
-  {
     "role": "RB",
     "extended_role": "Right-Back"
-  },
-  {
-    "role": "RCF",
-    "extended_role": "Right Centre-Forward"
-  },
-  {
-    "role": "RCM",
-    "extended_role": "Right Central Midfielder"
   },
   {
     "role": "RF",
@@ -160,15 +100,7 @@
     "extended_role": "Right Midfielder"
   },
   {
-    "role": "SUB",
-    "extended_role": "Substitute"
-  },
-  {
     "role": "SW",
     "extended_role": "Sweeper"
-  },
-  {
-    "role": "Sub",
-    "extended_role": "Substitute"
   }
 ]

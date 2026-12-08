@@ -3648,13 +3648,12 @@
     "macro_position": "defender",
     "granular_positions": {
       "Right-Back": 71,
-      "Left-Back": 39,
+      "Left-Back": 40,
       "Left Attacking Midfielder": 13,
       "Right Attacking Midfielder": 9,
       "Right Midfielder": 2,
       "Left Central Defender": 1,
       "Right Central Defender": 1,
-      "Left Defender": 1,
       "Left Midfielder": 1
     },
     "absences_count": 0,
@@ -4478,7 +4477,7 @@
       "Left Centre-Forward": 7,
       "Right Central Midfielder": 3,
       "Left Midfielder": 2,
-      "Central Defensive Midfielder": 1
+      "Defensive Midfielder": 1
     },
     "absences_count": 1,
     "season_stats": [
@@ -5687,7 +5686,7 @@
     "team": "Atlético Madrid",
     "team_as_of": "2026-11-08",
     "birth_date": "1995-12-05",
-    "age": 30,
+    "age": 31,
     "macro_position": "forward",
     "granular_positions": {
       "Left Centre-Forward": 60,
@@ -22784,12 +22783,11 @@
     "age": 34,
     "macro_position": "defender",
     "granular_positions": {
-      "Right-Back": 284,
+      "Right-Back": 285,
       "Left-Back": 4,
       "Right Central Defender": 2,
       "Right Midfielder": 2,
-      "Left Central Defender": 1,
-      "Right Defender": 1
+      "Left Central Defender": 1
     },
     "absences_count": 0,
     "season_stats": [
@@ -30897,10 +30895,9 @@
     "age": 33,
     "macro_position": "defender",
     "granular_positions": {
-      "Left-Back": 185,
+      "Left-Back": 186,
       "Left Midfielder": 7,
-      "Left Central Defender": 7,
-      "Left Defender": 1
+      "Left Central Defender": 7
     },
     "absences_count": 0,
     "season_stats": [
@@ -32305,7 +32302,7 @@
     "team": "Osasuna",
     "team_as_of": "2026-11-07",
     "birth_date": "2002-12-05",
-    "age": 23,
+    "age": 24,
     "macro_position": "forward",
     "granular_positions": {
       "Left Attacking Midfielder": 13,
@@ -44501,11 +44498,10 @@
       "Left Forward": 13,
       "Right Attacking Midfielder": 7,
       "Right Midfielder": 5,
-      "Right-Back": 3,
+      "Right-Back": 4,
       "Right Forward": 2,
       "Left Centre-Forward": 1,
-      "Right Centre-Forward": 1,
-      "Right Defender": 1
+      "Right Centre-Forward": 1
     },
     "absences_count": 0,
     "season_stats": [
@@ -50672,14 +50668,13 @@
     "age": 33,
     "macro_position": "defender",
     "granular_positions": {
-      "Right-Back": 175,
+      "Right-Back": 176,
       "Right Midfielder": 39,
       "Left-Back": 24,
       "Right Central Defender": 11,
       "Right Attacking Midfielder": 2,
       "Right Forward": 2,
       "Right Central Midfielder": 1,
-      "Right Defender": 1,
       "Left Midfielder": 1
     },
     "absences_count": 2,
@@ -50840,10 +50835,9 @@
       "Right Midfielder": 103,
       "Left Central Midfielder": 20,
       "Left Midfielder": 19,
+      "Defensive Midfielder": 12,
       "Right Central Midfielder": 11,
-      "Defensive Midfielder": 11,
-      "Central Midfielder": 5,
-      "Central Defensive Midfielder": 1
+      "Central Midfielder": 5
     },
     "absences_count": 1,
     "season_stats": [
@@ -51478,9 +51472,8 @@
     "age": null,
     "macro_position": "defender",
     "granular_positions": {
-      "Left-Back": 321,
-      "Left Midfielder": 9,
-      "Left Defender": 2
+      "Left-Back": 323,
+      "Left Midfielder": 9
     },
     "absences_count": 0,
     "season_stats": [
@@ -52084,13 +52077,12 @@
     "age": 29,
     "macro_position": "defender",
     "granular_positions": {
-      "Right-Back": 152,
+      "Right-Back": 153,
       "Right Midfielder": 55,
       "Left-Back": 7,
       "Attacking Midfielder": 1,
       "Right Attacking Midfielder": 1,
-      "Right Central Defender": 1,
-      "Right Defender": 1
+      "Right Central Defender": 1
     },
     "absences_count": 1,
     "season_stats": [
