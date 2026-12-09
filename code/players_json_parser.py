@@ -10,15 +10,15 @@ PLAYERS_DB = DATA_DIR / "players.db"
 
 LEAGUE_FILES = [
     "italy.serie-a.db",
-    "italy.serie-b.db",
+    #"italy.serie-b.db",
     "england.premier-league.db",
-    "england.championship.db",
-    "spain.la-liga.db",
-    "spain.segunda.db",
-    "germany.bundesliga.db",
-    "germany.2-bundesliga.db",
-    "france.ligue-1.db",
-    "france.ligue-2.db",
+    #"england.championship.db",
+    #"spain.la-liga.db",
+    #"spain.segunda.db",
+    #"germany.bundesliga.db",
+    #"germany.2-bundesliga.db",
+    #"france.ligue-1.db",
+    #"france.ligue-2.db",
 ]
 
 TOOLS_DIR = Path("data/tools")
@@ -396,7 +396,6 @@ def build_all_leagues():
         total_saved += len(league_players)
         print(f"Saved {out_path.name}: {len(league_players)} players")
 
-    # Salva il file indice leggero per lookup rapidi
     index_path = TOOLS_DIR / "players_index.json"
     index_path.write_text(
         json.dumps(players_index, ensure_ascii=False, indent=2),
