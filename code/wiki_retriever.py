@@ -1,13 +1,17 @@
-from random import random
+import random
 import re
 import requests
 import time
 import unicodedata
 import argparse
-import json
 import threading
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
+
+try:
+    from .json_io import read_json_list, write_json_list
+except ImportError:
+    from json_io import read_json_list, write_json_list
 
 HEADERS = {
     "User-Agent": "FootballScoutingGraphRAG/1.0 (https://github.com/AndreaFumagalli900329/ScoutGraph; a.fumagalli97@campus.unimib.it)"
@@ -18,48 +22,35 @@ COUNTRY_CONFIG: dict[str, dict] = {
         "wiki_lang": "it",
         "wiki_url": "https://it.wikipedia.org/w/api.php",
         "wiki_keyword": "calciatore",
-        "ddgs_region": "it-it",
-        "domains": ["ultimouomo.com", "tuttomercatoweb.com", "gianlucadimarzio.com", "sport.sky.it"],
-        "query_terms": '("caratteristiche tecniche" OR "profilo" OR "analisi" OR "ruolo" OR "stile di gioco")',
     },
     "england": {
         "wiki_lang": "en",
         "wiki_url": "https://en.wikipedia.org/w/api.php",
         "wiki_keyword": "footballer",
-        "ddgs_region": "uk-en",
-        "domains": ["bbc.com", "skysports.com", "totalfootballanalysis.com", "theguardian.com"],
-        "query_terms": '("style of play" OR "scouting report" OR "tactical analysis" OR "player profile")',
     },
     "spain": {
         "wiki_lang": "es",
         "wiki_url": "https://es.wikipedia.org/w/api.php",
         "wiki_keyword": "futbolista",
-        "ddgs_region": "es-es",
-        "domains": ["marca.com", "as.com", "mundodeportivo.com"],
-        "query_terms": '("perfil" OR "analisis" OR "estilo de juego" OR "caracteristicas")',
     },
     "germany": {
         "wiki_lang": "de",
         "wiki_url": "https://de.wikipedia.org/w/api.php",
         "wiki_keyword": "fußballspieler",
-        "ddgs_region": "de-de",
-        "domains": ["kicker.de", "sport1.de", "spox.com"],
-        "query_terms": '("spielerprofil" OR "spielweise" OR "analyse" OR "stärken")',
     },
     "france": {
         "wiki_lang": "fr",
         "wiki_url": "https://fr.wikipedia.org/w/api.php",
         "wiki_keyword": "footballeur",
-        "ddgs_region": "fr-fr",
-        "domains": ["footmercato.net", "rmcsport.bfmtv.com", "sofoot.com"],
-        "query_terms": '("profil" OR "analyse" OR "style de jeu" OR "qualités")',
     },
 }
 
 VALID_FOOTBALL_TERMS = (
-    "football", "soccer", "calciatore", "calcio",
-    "futbolista", "fútbol", "fußballspieler", "fußball",
-    "footballeur", "football",
+    "football", "soccer", "midfielder", "defender", "forward", "goalkeeper",
+    "calciatore", "calcio", "centrocampista", "difensore", "attaccante", "portiere",
+    "futbolista", "fútbol", "centrocampista", "defensa", "delantero", "portero",
+    "fußballspieler", "fußball", "mittelfeldspieler", "verteidiger", "stürmer", "torwart",
+    "footballeur", "milieu de terrain", "défenseur", "attaquant", "gardien de but",
 )
 
 RELEVANT_SECTION_TERMS = (
@@ -172,17 +163,13 @@ def _fetch_extract(title: str, wiki_url: str) -> str:
     return pages[0].get("extract", "") if pages else ""
 
 
-def get_wikipedia_profile(player_name, birth_date, league):
-    split_league = league.split(".")
-    if len(split_league) < 2:
-        return None
-    config = COUNTRY_CONFIG.get(split_league[0])
-    if not config:
-        return None
-
-    wiki_lang = config["wiki_lang"]
-    wiki_keyword = config["wiki_keyword"]
-
+def _search_single_wiki(
+    player_name: str,
+    birth_date: str | None,
+    wiki_url: str,
+    wiki_lang: str,
+    wiki_keyword: str,
+) -> dict | None:
     birth_year = birth_date[:4] if birth_date and len(birth_date) >= 4 else ""
     search_queries = [
         f'"{player_name}"',
@@ -191,24 +178,20 @@ def get_wikipedia_profile(player_name, birth_date, league):
     ]
 
     pages = []
-    print(f"\nGet Wikipedia text for {player_name} ({wiki_lang})")
     for search_query in dict.fromkeys(search_queries):
-        print(f"\nSearch query: {search_query}")
         search_params = {
             "action": "query",
             "generator": "search",
             "gsrsearch": search_query,
             "gsrnamespace": 0,
             "gsrlimit": 3,
-            "prop": "extracts|pageprops",
+            "prop": "extracts|pageprops|info",
             "explaintext": 1,
             "format": "json",
             "formatversion": 2,
         }
-
-        data = wiki_get(config["wiki_url"], search_params)
+        data = wiki_get(wiki_url, search_params)
         if not data:
-            print("  No data returned from Wikipedia API.")
             continue
 
         found_pages = data.get("query", {}).get("pages", [])
@@ -252,26 +235,67 @@ def get_wikipedia_profile(player_name, birth_date, league):
 
     candidates.sort(key=lambda item: item[0], reverse=True)
     page = candidates[0][1]
-    raw_text = page.get("extract", "")
-    if not raw_text:
-        raw_text = _fetch_extract(page.get("title", ""), config["wiki_url"])
+    raw_text = page.get("extract", "") or _fetch_extract(page.get("title", ""), wiki_url)
     if not raw_text:
         return None
-    sections = _extract_sections(raw_text)
 
+    sections = _extract_sections(raw_text)
     text_parts = []
     intro = sections.get("intro", "").strip()
     if intro:
         text_parts.append(intro)
 
     for title, body in sections.items():
-        if title == "intro":
-            continue
-        if _is_relevant_section(title) and body:
+        if title != "intro" and _is_relevant_section(title) and body:
             text_parts.append(f"{title}\n{body}")
 
     complete_text = "\n\n".join(text_parts) if text_parts else None
-    return complete_text
+    if not complete_text:
+        return None
+
+    return {
+        "text": complete_text,
+        "meta": {
+            "lang": wiki_lang,
+            "wiki_url": wiki_url,
+            "page_id": page.get("pageid"),
+            "title": page.get("title"),
+            "last_rev_id": page.get("lastrevid"),
+            "touched": page.get("touched"),
+        },
+    }
+
+def get_wikipedia_profile(player_name: str, birth_date: str | None, league: str) -> dict | None:
+    split_league = league.split(".")
+    if len(split_league) < 2:
+        return None
+    config = COUNTRY_CONFIG.get(split_league[0])
+    if not config:
+        return None
+
+    # 1. Prova prima nella lingua del campionato
+    result = _search_single_wiki(
+        player_name=player_name,
+        birth_date=birth_date,
+        wiki_url=config["wiki_url"],
+        wiki_lang=config["wiki_lang"],
+        wiki_keyword=config["wiki_keyword"],
+    )
+    if result:
+        return result
+
+    # 2. Fallback automatico su Wikipedia EN (es. giovani come Christian Comotto)
+    if config["wiki_lang"] != "en":
+        en_cfg = COUNTRY_CONFIG["england"]
+        return _search_single_wiki(
+            player_name=player_name,
+            birth_date=birth_date,
+            wiki_url=en_cfg["wiki_url"],
+            wiki_lang="en",
+            wiki_keyword=en_cfg["wiki_keyword"],
+        )
+
+    return None
 
 
 def get_wikipedia_text(player_name, birth_date, league):
@@ -287,22 +311,45 @@ def _country_for_league(league_stem: str) -> str:
     return league_stem.split(".", 1)[0] if "." in league_stem else ""
 
 
-def _read_players(path: Path) -> list[dict]:
-    with path.open("r", encoding="utf-8") as source:
-        players = json.load(source)
-    if not isinstance(players, list):
-        raise ValueError(f"{path} must contain a JSON list")
-    return players
+def get_outdated_player_indices(players: list[dict], wiki_url: str) -> set[int]:
+    """Controlla in batch da 50 quali pagine salvate hanno un nuovo lastrevid su Wikipedia."""
+    page_id_to_indices: dict[int, list[int]] = {}
+    for idx, player in enumerate(players):
+        meta = (player.get("text_sources") or {}).get("wikipedia_meta")
+        if isinstance(meta, dict) and meta.get("page_id") and meta.get("last_rev_id"):
+            page_id_to_indices.setdefault(meta["page_id"], []).append(idx)
 
+    outdated_indices: set[int] = set()
+    all_page_ids = list(page_id_to_indices.keys())
 
-def _write_players(path: Path, players: list[dict]) -> None:
-    temporary_path = path.with_suffix(path.suffix + ".tmp")
-    temporary_path.write_text(
-        json.dumps(players, ensure_ascii=False, indent=2),
-        encoding="utf-8",
-    )
-    temporary_path.replace(path)
+    for i in range(0, len(all_page_ids), 50):
+        batch_ids = all_page_ids[i : i + 50]
+        data = wiki_get(
+            wiki_url,
+            {
+                "action": "query",
+                "pageids": "|".join(str(pid) for pid in batch_ids),
+                "prop": "info",
+                "format": "json",
+                "formatversion": 2,
+            },
+        )
+        if not data:
+            continue
 
+        for page in data.get("query", {}).get("pages", []):
+            pid = page.get("pageid")
+            remote_rev = page.get("lastrevid")
+            if page.get("missing"):
+                outdated_indices.update(page_id_to_indices.get(pid, []))
+                continue
+
+            for idx in page_id_to_indices.get(pid, []):
+                local_rev = players[idx]["text_sources"]["wikipedia_meta"]["last_rev_id"]
+                if remote_rev and remote_rev != local_rev:
+                    outdated_indices.add(idx)
+
+    return outdated_indices
 
 def _player_needs_wikipedia(player: dict, refresh: bool) -> bool:
     if refresh:
@@ -338,11 +385,11 @@ def enrich_processed_leagues(
         if country:
             country_pairs.setdefault(country, []).append(path)
 
-    cache: dict[tuple[str, str, str], str | None] = {}
+    cache: dict[tuple[str, str, str], dict | None] = {}
     cache_lock = threading.Lock()
     stats = {"countries": len(country_pairs), "players": 0, "updated": 0, "failed": 0}
 
-    def fetch_player(player: dict, league_stem: str) -> str | None:
+    def fetch_player(player: dict, league_stem: str) -> dict | None:
         player_name = (player.get("name") or "").strip()
         if not player_name:
             return None
@@ -363,37 +410,43 @@ def enrich_processed_leagues(
         total_players = 0
         total_updated = 0
         total_failed = 0
+        wiki_url = COUNTRY_CONFIG[country]["wiki_url"]
 
         for path in league_paths:
             league_stem = _league_stem(path)
-            players = _read_players(path)
+            players = read_json_list(path)
             updated = 0
             failed = 0
 
-            for player in players:
+            outdated_indices = set() if refresh else get_outdated_player_indices(players, wiki_url)
+
+            for index,player in enumerate(players):
                 if normalized_teams:
                     team_name = (player.get("team") or "").strip().lower()
                     if team_name not in normalized_teams:
                         continue
 
-                if not _player_needs_wikipedia(player, refresh):
-                    continue
-
-                text = fetch_player(player, league_stem)
                 text_sources = player.get("text_sources")
                 if not isinstance(text_sources, dict):
-                    text_sources = {}
+                    text_sources = {"wikipedia": None, "wikipedia_meta": None, "extra_articles": []}
                     player["text_sources"] = text_sources
 
-                text_sources["wikipedia"] = text
-                if text:
+                meta = text_sources.get("wikipedia_meta")
+                has_valid_meta = isinstance(meta, dict) and meta.get("last_rev_id") is not None
+
+                if has_valid_meta and index not in outdated_indices and not refresh:
+                    continue
+
+                result = fetch_player(player, league_stem)
+                text_sources["wikipedia"] = result["text"] if result else None
+                text_sources["wikipedia_meta"] = result["meta"] if result else None
+
+                if result:
                     updated += 1
                 else:
                     failed += 1
 
-                time.sleep(0.2)
-
-            _write_players(path, players)
+            write_json_list(path, players)
             print(f"[{country.upper()}] Processed {path.name}: {updated} updated, {failed} not found")
             total_players += len(players)
             total_updated += updated

@@ -371,6 +371,7 @@ def build_all_leagues():
             "traits": [],
             "text_sources": {
                 "wikipedia": None,
+                "wikipedia_meta": None,
                 "extra_articles": [],
             },
         }
