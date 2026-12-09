@@ -2,3 +2,5 @@ __pycache__/
 .venv/
 .env
 data/11footy/
+data/processed/
+data/tools/
